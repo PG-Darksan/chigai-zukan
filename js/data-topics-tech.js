@@ -721,7 +721,7 @@ export const TECH_TOPICS = [
       type: 'layers',
       caption: 'スマホやPCの中で積み重なっているソフトウェアの階層（上がユーザーに近い）',
       layers: [
-        { title: '🔍 検索エンジン / Webアプリ（Google検索・Gmail・YouTube・ちがい図鑑）', sub: 'ブラウザの中で動くWebサービス。インストール不要でURLから開ける', tone: 'vermilion' },
+        { title: '🔍 検索エンジン / Webアプリ（Google検索・Gmail・YouTube・違い図鑑）', sub: 'ブラウザの中で動くWebサービス。インストール不要でURLから開ける', tone: 'vermilion' },
         { title: '🧭 ブラウザ（Chrome・Safari・Edge・Firefox）　｜　📱 ネイティブアプリ（LINE・カメラ等）', sub: 'OSの上で動くアプリケーション。ブラウザはWebを見る専用窓、ネイティブアプリはOS専用設計', tone: 'indigo' },
         { title: '🏛️ OS（Windows・macOS・iOS・Android・Linux）', sub: '画面・キーボード・通信・メモリを統括する基本ソフト', tone: 'sage' },
         { title: '💻 ハードウェア（PC・スマートフォン本体）', sub: 'CPU・メモリ・画面などの物理機器', tone: 'neutral' },

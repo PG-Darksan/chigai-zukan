@@ -7,10 +7,10 @@ import { LIFE_TOPICS } from './data-topics-life.js';
 
 export const CATEGORIES = [
   { id: 'all', label: 'すべて' },
-  { id: 'network', label: 'ネットワーク・通信' },
-  { id: 'pc', label: 'PC・ハードウェア' },
-  { id: 'web', label: 'Web・開発・AI' },
-  { id: 'money', label: 'お金・ビジネス' },
+  { id: 'network', label: 'ネットワーク' },
+  { id: 'pc', label: 'PC・機器' },
+  { id: 'web', label: 'Web・AI' },
+  { id: 'money', label: 'お金・仕事' },
   { id: 'science', label: '科学・自然' },
   { id: 'life', label: 'くらし・食' },
 ];
