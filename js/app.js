@@ -2,16 +2,9 @@
 // 違い図鑑 — メインアプリケーションロジック
 // ============================================================================
 
-import {
-  NETWORK_DEVICES,
-  TOPOLOGY_PATTERNS,
-  NETWORK_MATRIX_ROWS,
-  DIAGNOSTIC_TREE,
-  NETWORK_PITFALLS,
-} from './data-network.js';
 import { CATEGORIES, ALL_TOPICS, getTopicById } from './data-topics.js';
 import { QUIZ_QUESTIONS } from './data-quiz.js';
-import { renderNetworkTopologySVG, renderTopicDiagramSVG } from './diagrams.js';
+import { renderTopicDiagramSVG } from './diagrams.js';
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -22,14 +15,8 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
-// ============================================================================
-// State
-// ============================================================================
 const state = {
   activeView: 'catalog',
-  patternId: TOPOLOGY_PATTERNS[0].id,
-  selectedDeviceId: TOPOLOGY_PATTERNS[0].defaultFocus,
-  diagHistory: ['start'],
   activeCategory: 'all',
   searchQuery: '',
   activeTopicId: null,
@@ -42,11 +29,10 @@ const state = {
 };
 
 // ============================================================================
-// Top-Level View Switching (catalog / network / quiz)
+// View Switching (catalog / quiz)
 // ============================================================================
 function switchView(viewName, updateHash = true) {
-  const valid = ['catalog', 'network', 'quiz'];
-  const next = valid.includes(viewName) ? viewName : 'catalog';
+  const next = viewName === 'quiz' ? 'quiz' : 'catalog';
   state.activeView = next;
 
   document.querySelectorAll('.view-tab').forEach((tab) => {
@@ -70,200 +56,7 @@ function switchView(viewName, updateHash = true) {
 }
 
 // ============================================================================
-// 1. Network Devices View (Simulator + 2-Col Inspector + Compact Table + Diag)
-// ============================================================================
-function renderTopologyTabs() {
-  const container = document.getElementById('topology-pattern-tabs');
-  container.innerHTML = TOPOLOGY_PATTERNS.map(
-    (p) => `
-      <button type="button"
-              class="pattern-btn ${p.id === state.patternId ? 'is-active' : ''}"
-              role="tab"
-              aria-selected="${p.id === state.patternId}"
-              data-pattern-id="${p.id}">
-        ${escapeHtml(p.label)}
-      </button>
-    `
-  ).join('');
-
-  container.querySelectorAll('.pattern-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const nextPattern = TOPOLOGY_PATTERNS.find((p) => p.id === btn.dataset.patternId);
-      if (!nextPattern) return;
-      state.patternId = nextPattern.id;
-      state.selectedDeviceId = nextPattern.defaultFocus;
-      renderTopologySection();
-    });
-  });
-}
-
-function renderTopologyStage() {
-  const pattern = TOPOLOGY_PATTERNS.find((p) => p.id === state.patternId) || TOPOLOGY_PATTERNS[0];
-  const svgWrap = document.getElementById('topology-svg-container');
-  svgWrap.innerHTML = renderNetworkTopologySVG(pattern, state.selectedDeviceId);
-
-  const summaryEl = document.getElementById('topology-pattern-summary');
-  summaryEl.textContent = `${pattern.summary}（図中の箱をクリックすると下に詳細が出ます）`;
-
-  svgWrap.querySelectorAll('.topo-node[data-device-id]').forEach((node) => {
-    const activate = () => {
-      state.selectedDeviceId = node.dataset.deviceId;
-      renderTopologyStage();
-      renderDeviceInspector();
-    };
-    node.addEventListener('click', activate);
-    node.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.preventDefault();
-        activate();
-      }
-    });
-  });
-}
-
-function renderDeviceInspector() {
-  const dev = NETWORK_DEVICES[state.selectedDeviceId] || NETWORK_DEVICES.onu;
-  const el = document.getElementById('device-inspector');
-  el.innerHTML = `
-    <div class="inspector-top">
-      <h4 class="inspector-name">${escapeHtml(dev.name)}</h4>
-      <span class="inspector-metaphor">${escapeHtml(dev.metaphor)}</span>
-    </div>
-    <div class="inspector-cols">
-      <div class="inspector-col">
-        <strong>役割・スペック</strong>
-        ${escapeHtml(dev.summary)}<br />
-        信号：${escapeHtml(dev.signal)} ／ 複数台：${escapeHtml(dev.multiDevice)} ／ Wi-Fi：${escapeHtml(dev.wifi)}
-      </div>
-      <div class="inspector-col">
-        <strong>見た目の見分け方・注意点</strong>
-        ${escapeHtml(dev.lookClue)}<br />
-        注意：${escapeHtml(dev.pitfall)}
-      </div>
-    </div>
-  `;
-}
-
-function renderTopologySection() {
-  renderTopologyTabs();
-  renderTopologyStage();
-  renderDeviceInspector();
-}
-
-function renderNetworkMatrix() {
-  const tbody = document.getElementById('network-matrix-tbody');
-  tbody.innerHTML = NETWORK_MATRIX_ROWS.map(
-    (row) => `
-      <tr>
-        <th scope="row">${escapeHtml(row.name)}</th>
-        <td>${escapeHtml(row.role)}</td>
-        <td>${escapeHtml(row.line)}</td>
-        <td>複数台：${row.multi.mark}（${escapeHtml(row.multi.note)}）<br />Wi-Fi：${row.wifi.mark}（${escapeHtml(row.wifi.note)}）</td>
-        <td>${escapeHtml(row.get)}</td>
-      </tr>
-    `
-  ).join('');
-}
-
-function renderPitfalls() {
-  const wrap = document.getElementById('network-pitfalls');
-  wrap.innerHTML = NETWORK_PITFALLS.map(
-    (p) => `
-      <div class="pitfall-row">
-        <h4>${escapeHtml(p.title)}</h4>
-        <p>${escapeHtml(p.body)}</p>
-      </div>
-    `
-  ).join('');
-}
-
-function renderDiagnostic() {
-  const currentKey = state.diagHistory[state.diagHistory.length - 1];
-  const node = DIAGNOSTIC_TREE[currentKey];
-  const badge = document.getElementById('diag-step-badge');
-  const content = document.getElementById('diag-content');
-
-  if (node.result) {
-    badge.textContent = '診断結果';
-    content.innerHTML = `
-      <div class="diag-result">
-        <h4 class="diag-result-title">${escapeHtml(node.title)}</h4>
-        <p class="diag-result-desc">${escapeHtml(node.desc)}</p>
-        <p class="diag-result-advice">${escapeHtml(node.advice)}</p>
-      </div>
-      <div class="diag-controls">
-        <button type="button" class="btn-primary" id="diag-show-in-sim">上の接続図で確認する</button>
-        <button type="button" class="btn-secondary" id="diag-back-btn">1つ戻る</button>
-        <button type="button" class="btn-secondary" id="diag-reset-btn">最初からやり直す</button>
-      </div>
-    `;
-
-    document.getElementById('diag-show-in-sim').addEventListener('click', () => {
-      const devId = node.deviceId;
-      state.selectedDeviceId = devId;
-      const pat = TOPOLOGY_PATTERNS.find((p) => p.nodes.some((n) => n.deviceId === devId));
-      if (pat) state.patternId = pat.id;
-      renderTopologySection();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    });
-  } else {
-    badge.textContent = node.step;
-    content.innerHTML = `
-      <p class="diag-question">${escapeHtml(node.question)}</p>
-      <div class="diag-options">
-        ${node.options
-          .map(
-            (opt, idx) => `
-              <button type="button" class="diag-option-btn" data-diag-opt="${idx}">
-                <span class="diag-option-main">${escapeHtml(opt.label)}</span>
-                <span class="diag-option-sub">${escapeHtml(opt.sub)}</span>
-              </button>
-            `
-          )
-          .join('')}
-      </div>
-      ${
-        state.diagHistory.length > 1
-          ? `<div class="diag-controls">
-               <button type="button" class="btn-secondary" id="diag-back-btn">1つ戻る</button>
-               <button type="button" class="btn-secondary" id="diag-reset-btn">最初から</button>
-             </div>`
-          : ''
-      }
-    `;
-
-    content.querySelectorAll('[data-diag-opt]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const opt = node.options[Number(btn.dataset.diagOpt)];
-        if (opt?.next) {
-          state.diagHistory.push(opt.next);
-          renderDiagnostic();
-        }
-      });
-    });
-  }
-
-  const backBtn = document.getElementById('diag-back-btn');
-  if (backBtn) {
-    backBtn.addEventListener('click', () => {
-      if (state.diagHistory.length > 1) {
-        state.diagHistory.pop();
-        renderDiagnostic();
-      }
-    });
-  }
-
-  const resetBtn = document.getElementById('diag-reset-btn');
-  if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-      state.diagHistory = ['start'];
-      renderDiagnostic();
-    });
-  }
-}
-
-// ============================================================================
-// 2. Clean 25-Topic Catalog View
+// Catalog: Search, Category Filter & Grid
 // ============================================================================
 function getFilteredTopics() {
   const q = state.searchQuery.trim().toLowerCase();
@@ -314,17 +107,15 @@ function renderTopicsGrid() {
   const grid = document.getElementById('topics-grid');
   const countEl = document.getElementById('catalog-result-count');
   const clearBtn = document.getElementById('clear-search-btn');
-  const featured = document.getElementById('featured-banner');
   const isFiltering = state.searchQuery.trim().length > 0 || state.activeCategory !== 'all';
 
-  featured.hidden = isFiltering;
   clearBtn.classList.toggle('is-visible', state.searchQuery.trim().length > 0);
-  countEl.textContent = isFiltering ? `${list.length} 件` : `全${ALL_TOPICS.length}テーマ`;
+  countEl.textContent = isFiltering ? `${list.length} 件` : `全${ALL_TOPICS.length}件`;
 
   if (list.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
-        <p style="margin:0 0 12px;">「${escapeHtml(state.searchQuery)}」に一致するテーマが見つかりませんでした。</p>
+        <p style="margin:0 0 12px;">「${escapeHtml(state.searchQuery)}」に一致する項目が見つかりませんでした。</p>
         <button type="button" class="btn-secondary" id="reset-catalog-filter">絞り込みをリセット</button>
       </div>
     `;
@@ -343,7 +134,7 @@ function renderTopicsGrid() {
       (t) => `
         <button type="button" class="topic-card" data-open-topic="${t.id}">
           <span class="topic-cat">${escapeHtml(t.categoryLabel)}</span>
-          <h3>${escapeHtml(t.title)}</h3>
+          <h2>${escapeHtml(t.title)}</h2>
           <p class="topic-hook">${escapeHtml(t.hook)}</p>
         </button>
       `
@@ -356,7 +147,7 @@ function renderTopicsGrid() {
 }
 
 // ============================================================================
-// 3. Topic Detail Reader Modal (with URL Hash Deep-Linking)
+// Topic Detail Reader Modal (URL Hash Deep-Linking)
 // ============================================================================
 function openTopicReader(topicId, pushHash = true) {
   const topic = getTopicById(topicId);
@@ -373,11 +164,6 @@ function openTopicReader(topicId, pushHash = true) {
   const footerNav = document.getElementById('reader-footer-nav');
 
   breadcrumb.textContent = `${topic.categoryLabel}　／　${topic.num} / ${ALL_TOPICS.length}`;
-
-  const networkJump =
-    topic.id === 'modem-onu-router'
-      ? `<p style="margin:10px 0 0;"><button type="button" class="btn-secondary" id="modal-to-network-sim">接続図シミュレーター・見分け診断を開く →</button></p>`
-      : '';
 
   const diagramHtml = topic.diagram
     ? `
@@ -405,7 +191,7 @@ function openTopicReader(topicId, pushHash = true) {
     ? `
       <h3 class="reader-section-h">比較表</h3>
       <div class="table-scroll">
-        <table class="compare-table" style="min-width:540px;">
+        <table class="compare-table">
           <thead>
             <tr>${topic.table.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr>
           </thead>
@@ -430,10 +216,7 @@ function openTopicReader(topicId, pushHash = true) {
 
   body.innerHTML = `
     <h2 class="reader-title" id="reader-title">${escapeHtml(topic.title)}</h2>
-    <div class="reader-tldr">
-      ${escapeHtml(topic.tldr)}
-      ${networkJump}
-    </div>
+    <div class="reader-tldr">${escapeHtml(topic.tldr)}</div>
     ${diagramHtml}
     <h3 class="reader-section-h">それぞれの違い</h3>
     <div class="reader-items-grid">${itemsHtml}</div>
@@ -449,14 +232,6 @@ function openTopicReader(topicId, pushHash = true) {
       </div>
     </div>
   `;
-
-  const simBtn = document.getElementById('modal-to-network-sim');
-  if (simBtn) {
-    simBtn.addEventListener('click', () => {
-      closeTopicReader(false);
-      switchView('network');
-    });
-  }
 
   const idx = ALL_TOPICS.findIndex((t) => t.id === topic.id);
   const prev = ALL_TOPICS[(idx - 1 + ALL_TOPICS.length) % ALL_TOPICS.length];
@@ -495,19 +270,19 @@ function closeTopicReader(restoreViewHash = true) {
 }
 
 // ============================================================================
-// 4. Quiz Engine
+// Quiz Engine
 // ============================================================================
 function buildQuizPool(mode) {
-  if (mode === 'network') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'network');
-  }
   if (mode === 'tech') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'pc' || q.category === 'web');
+    return QUIZ_QUESTIONS.filter(
+      (q) => q.category === 'network' || q.category === 'pc' || q.category === 'web'
+    );
+  }
+  if (mode === 'money') {
+    return QUIZ_QUESTIONS.filter((q) => q.category === 'money');
   }
   if (mode === 'life') {
-    return QUIZ_QUESTIONS.filter(
-      (q) => q.category === 'money' || q.category === 'science' || q.category === 'life'
-    );
+    return QUIZ_QUESTIONS.filter((q) => q.category === 'science' || q.category === 'life');
   }
   return [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 10);
 }
@@ -586,7 +361,7 @@ function renderQuizQuestion() {
   const letters = ['A', 'B', 'C', 'D'];
   body.innerHTML = `
     <span class="quiz-cat-label">${escapeHtml(q.categoryLabel)}</span>
-    <h3 class="quiz-question-text">${escapeHtml(q.question)}</h3>
+    <h2 class="quiz-question-text">${escapeHtml(q.question)}</h2>
     <div class="quiz-choices">
       ${q.choices
         .map(
@@ -645,7 +420,7 @@ function renderQuizQuestion() {
 }
 
 // ============================================================================
-// 5. Event Bindings & Hash Routing
+// Event Bindings & Hash Routing
 // ============================================================================
 function initEvents() {
   document.querySelectorAll('.view-tab').forEach((tab) => {
@@ -657,10 +432,6 @@ function initEvents() {
       e.preventDefault();
       switchView(el.dataset.switchView);
     });
-  });
-
-  document.getElementById('open-network-feature-btn').addEventListener('click', () => {
-    switchView('network');
   });
 
   const searchInput = document.getElementById('main-search-input');
@@ -732,9 +503,7 @@ function handleHashRoute() {
     return;
   }
   if (state.activeTopicId) closeTopicReader(false);
-  if (h === '#network' || h === '#network-guide' || h === '#diagnostic') {
-    switchView('network', false);
-  } else if (h === '#quiz') {
+  if (h === '#quiz') {
     switchView('quiz', false);
   } else {
     switchView('catalog', false);
@@ -742,10 +511,6 @@ function handleHashRoute() {
 }
 
 function bootstrap() {
-  renderTopologySection();
-  renderNetworkMatrix();
-  renderPitfalls();
-  renderDiagnostic();
   renderCategoryTabs();
   renderTopicsGrid();
   startQuiz('all');

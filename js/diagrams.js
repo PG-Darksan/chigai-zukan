@@ -1,5 +1,5 @@
 // ============================================================================
-// SVG 図解レンダリングエンジン（特集トポロジー ＋ 全25テーマ専用図解）
+// SVG 図解レンダリングエンジン（全25テーマ・7アーキタイプ対応）
 // ============================================================================
 
 const TONES = {
@@ -85,114 +85,7 @@ function renderTspans(lines, x, lineHeight = 16) {
 }
 
 // ----------------------------------------------------------------------------
-// 1. 特集：ネットワーク機器インタラクティブ接続図 SVG（860px ワイド配置）
-// ----------------------------------------------------------------------------
-export function renderNetworkTopologySVG(pattern, selectedDeviceId) {
-  const W = 860;
-  const H = 228;
-  const linkStyles = {
-    optical: { stroke: '#246A52', dash: '', width: 3.2, badgeFill: '#EBF5F0', badgeText: '#246A52' },
-    analog: { stroke: '#A96512', dash: '6 4', width: 2.8, badgeFill: '#FCF4E6', badgeText: '#A96512' },
-    ethernet: { stroke: '#1E468A', dash: '', width: 2.8, badgeFill: '#EDF2FA', badgeText: '#1E468A' },
-    wifi: { stroke: '#1E468A', dash: '4 4', width: 2.6, badgeFill: '#EDF2FA', badgeText: '#1E468A' },
-  };
-
-  const linksSvg = pattern.links
-    .map((lnk) => {
-      const a = pattern.nodes[lnk.from];
-      const b = pattern.nodes[lnk.to];
-      const x1 = a.x + a.w;
-      const y1 = a.y + a.h / 2;
-      const x2 = b.x;
-      const y2 = b.y + b.h / 2;
-      const gap = Math.max(24, x2 - x1);
-      const mx = (x1 + x2) / 2;
-      const my = (y1 + y2) / 2;
-      const st = linkStyles[lnk.style] || linkStyles.ethernet;
-      const pillW = Math.min(gap - 8, Math.max(46, Math.ceil(measureUnits(lnk.label) * 11.5) + 14));
-
-      return `
-        <g class="topo-link">
-          <line x1="${x1 + 2}" y1="${y1}" x2="${x2 - 8}" y2="${y2}"
-                stroke="${st.stroke}" stroke-width="${st.width}"
-                ${st.dash ? `stroke-dasharray="${st.dash}"` : ''} />
-          <polygon points="${x2 - 2},${y2} ${x2 - 11},${y2 - 5} ${x2 - 11},${y2 + 5}" fill="${st.stroke}" />
-          <rect x="${mx - pillW / 2}" y="${my - 28}" width="${pillW}" height="19" rx="9.5"
-                fill="${st.badgeFill}" stroke="${st.stroke}" stroke-width="0.9" />
-          <text x="${mx}" y="${my - 15}" text-anchor="middle"
-                font-size="10.2" font-weight="700" fill="${st.badgeText}">${esc(lnk.label)}</text>
-        </g>
-      `;
-    })
-    .join('');
-
-  const nodesSvg = pattern.nodes
-    .map((node) => {
-      const isInteractive = Boolean(node.deviceId);
-      const isSelected = isInteractive && node.deviceId === selectedDeviceId;
-      const tone = TONES[node.accent || 'neutral'];
-      const cx = node.x + node.w / 2;
-
-      if (!isInteractive) {
-        return `
-          <g class="topo-static-node">
-            <rect x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="10"
-                  fill="#F6F3EC" stroke="#C5BDB0" stroke-width="1.4" stroke-dasharray="4 3" />
-            <text x="${cx}" y="${node.y + 35}" text-anchor="middle"
-                  font-size="12.5" font-weight="700" fill="#2A303B">${esc(node.title)}</text>
-            <text x="${cx}" y="${node.y + 55}" text-anchor="middle"
-                  font-size="11" fill="#5D6675">${esc(node.sub)}</text>
-          </g>
-        `;
-      }
-
-      const selectedRing = isSelected
-        ? `<rect x="${node.x - 4}" y="${node.y - 4}" width="${node.w + 8}" height="${node.h + 8}" rx="14"
-                 fill="none" stroke="${tone.stroke}" stroke-width="2" stroke-opacity="0.32" />`
-        : '';
-
-      const selectedPill = isSelected
-        ? `<rect x="${cx - 34}" y="${node.y + node.h + 8}" width="68" height="20" rx="10" fill="${tone.stroke}" />
-           <text x="${cx}" y="${node.y + node.h + 21.5}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FFFFFF">▲ 選択中</text>`
-        : `<text x="${cx}" y="${node.y + node.h + 19}" text-anchor="middle" font-size="10.5" fill="#7D8696">クリックで詳細</text>`;
-
-      return `
-        <g class="topo-node ${isSelected ? 'is-selected' : ''}"
-           data-device-id="${esc(node.deviceId)}"
-           role="button" tabindex="0"
-           aria-label="${esc(node.title)}の詳細を表示">
-          ${selectedRing}
-          <rect class="topo-node-box" x="${node.x}" y="${node.y}" width="${node.w}" height="${node.h}" rx="11"
-                fill="${isSelected ? tone.fill : '#FFFFFF'}" stroke="${tone.stroke}" stroke-width="${isSelected ? 2.6 : 1.7}" />
-          <rect x="${node.x + 12}" y="${node.y + 11}" width="${node.w - 24}" height="20" rx="10"
-                fill="${tone.badgeBg}" />
-          <text x="${cx}" y="${node.y + 24.5}" text-anchor="middle"
-                font-size="10.5" font-weight="700" fill="${tone.badgeText}">${esc(node.role)}</text>
-          <text x="${cx}" y="${node.y + 54}" text-anchor="middle"
-                font-size="14.5" font-weight="700" fill="#1B2028">${esc(node.title)}</text>
-          <text x="${cx}" y="${node.y + 74}" text-anchor="middle"
-                font-size="11.2" fill="#4B5565">${esc(node.sub)}</text>
-          ${selectedPill}
-        </g>
-      `;
-    })
-    .join('');
-
-  return `
-    <svg class="topology-svg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"
-         role="img" aria-label="${esc(pattern.label)}のネットワーク接続図">
-      <rect x="0" y="0" width="${W}" height="${H}" rx="10" fill="#FDFCF9" />
-      <text x="20" y="24" font-size="11.5" font-weight="700" fill="#6E7887">← 外（電柱・インターネット側）</text>
-      <text x="${W - 20}" y="24" text-anchor="end" font-size="11.5" font-weight="700" fill="#6E7887">家の中（端末側） →</text>
-      <line x1="20" y1="34" x2="${W - 20}" y2="34" stroke="#EBE5DA" stroke-width="1" />
-      ${nodesSvg}
-      ${linksSvg}
-    </svg>
-  `;
-}
-
-// ----------------------------------------------------------------------------
-// 2. 各トピック専用ビジュアル図解（7アーキタイプ対応）
+// 各トピック専用ビジュアル図解（7アーキタイプ対応）
 // ----------------------------------------------------------------------------
 export function renderTopicDiagramSVG(diagram) {
   if (!diagram) return '';
