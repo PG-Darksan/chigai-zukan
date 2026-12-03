@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ちがい図鑑 — モデム・ONU・ルーター・ホームゲートウェイなど「似ているものの違い」を図解で解説</title>
+  <meta name="description" content="モデム・ONU・ルーター・ホームゲートウェイの違いをはじめ、Wi-Fiとインターネット、メモリとストレージ、USB Type-CとThunderbolt、所得控除と税額控除、カフェラテとカフェオレなど、似ている25テーマの違いを図解・比較表・見分け診断・クイズでわかりやすく解説します。" />
+  <meta property="og:title" content="ちがい図鑑 — 似ているものの違いを図解でスッキリ解説" />
+  <meta property="og:description" content="モデム・ONU・ルーター・ホームゲートウェイの接続図シミュレーター＆見分け診断つき。ネットワーク・PC・Web/AI・お金・科学・くらしの全25テーマを徹底比較。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://pg-darksan.github.io/chigai-zukan/" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Shippori+Mincho:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Sticky Editorial Header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="ちがい図鑑 トップへ">
+        <img class="brand-mark" src="./favicon.svg" alt="" width="34" height="34" />
+        <span class="brand-text">
+          <span class="brand-title">ちがい図鑑</span>
+          <span class="brand-sub">CHIGAI ZUKAN</span>
+        </span>
+      </a>
+
+      <nav class="header-nav" aria-label="メインナビゲーション">
+        <a href="#network-guide">ネットワーク機器特集</a>
+        <a href="#diagnostic">うちの箱診断</a>
+        <a href="#catalog">全25テーマ図鑑</a>
+        <a href="#quiz">確認クイズ</a>
+      </nav>
+
+      <div class="header-search">
+        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
+        </svg>
+        <label for="header-search-input" class="sr-only">テーマを検索</label>
+        <input id="header-search-input" type="search" placeholder="用語を検索（ONU、USB、控除…）" autocomplete="off" />
+        <span class="header-search-kbd" aria-hidden="true">/</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Section -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div class="container hero-grid">
+        <div>
+          <p class="hero-eyebrow">VISUAL COMPARISON ENCYCLOPEDIA</p>
+          <h1 id="hero-heading">モデムとONU、ルーターと<span class="nowrap">ホームゲートウェイ。</span><br />似ているものの違いを、図解で<span class="nowrap">スッキリ。</span></h1>
+          <p class="hero-lead">
+            「名前はよく聞くけれど、結局なにが違うの？」と迷いがちなネットワーク機器・IT用語・お金・科学・暮らしの定番テーマを、
+            <strong>構造図解・たとえ話・比較表・見分け診断</strong>で整理した比較リファレンスです。
+          </p>
+          <div class="hero-quick-links" aria-label="よく見られる比較テーマ">
+            <span class="quick-label">人気テーマ：</span>
+            <button type="button" class="quick-chip" data-jump="#network-guide">モデム・ONU・ルーター・HGW</button>
+            <button type="button" class="quick-chip" data-open-topic="ipv4-ipv6-pppoe-ipoe">IPv4 / IPv6 / IPoE</button>
+            <button type="button" class="quick-chip" data-open-topic="usb-c-thunderbolt">USB Type-C / Thunderbolt</button>
+            <button type="button" class="quick-chip" data-open-topic="cookie-cache-session">Cookie / キャッシュ</button>
+            <button type="button" class="quick-chip" data-open-topic="deduction-tax">所得控除 / 税額控除</button>
+            <button type="button" class="quick-chip" data-open-topic="coffee-drinks">カフェラテ / カフェオレ</button>
+          </div>
+        </div>
+
+        <aside class="hero-summary-box" aria-label="サイト収録内容">
+          <p class="hero-summary-title">収録コンテンツ概要</p>
+          <div class="hero-stat-list">
+            <div class="hero-stat-item">
+              <span class="hero-stat-num" id="stat-topic-count">25</span>
+              <span class="hero-stat-label">図解テーマ</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="hero-stat-num">6</span>
+              <span class="hero-stat-label">厳選ジャンル</span>
+            </div>
+            <div class="hero-stat-item">
+              <span class="hero-stat-num" id="stat-quiz-count">16</span>
+              <span class="hero-stat-label">確認クイズ</span>
+            </div>
+          </div>
+          <p class="hero-summary-note">
+            まずは下の<strong>「ネットワーク機器インタラクティブ特集」</strong>で自宅の黒い箱の正体を確認するか、全25テーマ一覧から気になる違いを検索してみてください。
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Section 1: Flagship Interactive Network Devices Feature -->
+    <section id="network-guide" class="section-block" aria-labelledby="network-guide-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-num">FEATURE 01 — NETWORK DEVICES</span>
+            <h2 id="network-guide-heading">モデム・ONU・ルーター・ホームゲートウェイの決定的な違い</h2>
+            <p class="section-desc">
+              自宅の壁際にある「黒い箱」は、実は<strong>①信号を翻訳する箱</strong>・<strong>②複数台へ交通整理する箱</strong>・<strong>③全部まとめた一体型</strong>の3系統に分かれます。
+            </p>
+          </div>
+        </div>
+
+        <div class="tldr-banner">
+          <p class="tldr-banner-label">30秒でわかる結論</p>
+          <p>
+            外の信号を家の中の言葉へ翻訳するだけなのが<strong>ONU（光回線用）</strong>と<strong>モデム（電話線・ケーブルテレビ用）</strong>。
+            それを家族のスマホやPC複数台へ振り分けてWi-Fiを飛ばすのが<strong>ルーター</strong>。
+            さらに「ONU＋ルーター＋光電話」を1台にまとめた回線業者の多機能レンタル機が<strong>ホームゲートウェイ</strong>です。
+          </p>
+        </div>
+
+        <!-- Interactive Topology Simulator -->
+        <div class="simulator-shell" aria-label="自宅ネットワーク接続構成シミュレーター">
+          <div class="simulator-toolbar">
+            <div>
+              <h3 class="simulator-title">インタラクティブ接続図：家の回線パターンを切り替えて確認</h3>
+              <p class="simulator-hint">図の中の各機器ボックスをクリックすると、下に役割・見分け方・注意点が詳しく表示されます。</p>
+            </div>
+            <div class="pattern-tabs" id="topology-pattern-tabs" role="tablist" aria-label="接続構成パターン"></div>
+          </div>
+
+          <div class="simulator-stage">
+            <div class="topology-svg-wrap" id="topology-svg-container"></div>
+            <div class="simulator-pattern-summary" id="topology-pattern-summary"></div>
+          </div>
+
+          <div class="device-inspector" id="device-inspector" aria-live="polite"></div>
+        </div>
+
+        <!-- 6 Device Summary Cards -->
+        <h3 class="subsection-title">6つのネットワーク機器を「たとえ話」で比較</h3>
+        <div class="device-cards-grid" id="network-device-cards"></div>
+
+        <!-- Full Feature Matrix Table -->
+        <h3 class="subsection-title">機能・仕様 ひと目比較表</h3>
+        <div class="table-scroll">
+          <table class="compare-table" id="network-matrix-table">
+            <thead>
+              <tr>
+                <th scope="col">機器名</th>
+                <th scope="col">ひとこと役割</th>
+                <th scope="col">扱う回線・接続位置</th>
+                <th scope="col">複数台接続</th>
+                <th scope="col">Wi-Fi機能</th>
+                <th scope="col">光電話</th>
+                <th scope="col">入手方法</th>
+              </tr>
+            </thead>
+            <tbody id="network-matrix-tbody"></tbody>
+          </table>
+        </div>
+
+        <!-- Diagnostic Wizard + Common Pitfalls -->
+        <div id="diagnostic" class="diagnostic-pitfalls-grid">
+          <div class="diagnostic-box" aria-labelledby="diag-heading">
+            <div class="diagnostic-header">
+              <h3 id="diag-heading">「うちの黒い箱はどれ？」かんたん見分け診断</h3>
+              <span class="diag-step-badge" id="diag-step-badge">STEP 1 / 3</span>
+            </div>
+            <div id="diag-content"></div>
+          </div>
+
+          <div class="pitfalls-stack" id="network-pitfalls" aria-label="よくある落とし穴と注意点"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Full 25-Topic Visual Encyclopedia Catalog -->
+    <section id="catalog" class="section-block" aria-labelledby="catalog-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-num">CATALOG 02 — 25 COMPARISONS</span>
+            <h2 id="catalog-heading">似ているものの違い図鑑（全25テーマ）</h2>
+            <p class="section-desc">
+              気になるテーマをクリックすると、専用ビジュアル図解・たとえ話・比較表・よくある勘違いをまとめた詳細ガイドが開きます。
+            </p>
+          </div>
+        </div>
+
+        <div class="catalog-controls">
+          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="カテゴリ絞り込み"></div>
+          <div class="catalog-status-bar">
+            <span id="catalog-result-count">全25件を表示中</span>
+            <div class="catalog-search-inline">
+              <label for="catalog-search-input" class="sr-only">キーワードで絞り込み</label>
+              <input id="catalog-search-input" type="search" placeholder="例：Wi-Fi、メモリ、Cookie、ラテ、ウイルス…" autocomplete="off" />
+              <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="検索をクリア">×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="topics-grid" id="topics-grid" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Section 3: Interactive Knowledge Quiz -->
+    <section id="quiz" class="section-block" aria-labelledby="quiz-heading">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="section-num">CHECK 03 — QUICK QUIZ</span>
+            <h2 id="quiz-heading">本当に見分けられる？「ちがい確認クイズ」</h2>
+            <p class="section-desc">
+              モデム・ONU・ルーターをはじめ、日常や仕事で引っかかりやすい違いを4択でチェック。1問ごとに詳しい解説と復習リンクが表示されます。
+            </p>
+          </div>
+        </div>
+
+        <div class="quiz-shell" id="quiz-shell">
+          <div class="quiz-top">
+            <div class="quiz-filter-pills" id="quiz-mode-tabs" role="tablist" aria-label="クイズ出題範囲">
+              <button type="button" class="quiz-mode-btn is-active" data-quiz-mode="all">全分野（10問）</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="network">ネットワーク機器集中（6問）</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="tech">PC・Web・AI（5問）</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="life">お金・科学・くらし（5問）</button>
+            </div>
+            <div class="quiz-progress" id="quiz-progress-text">第 1 問 / 10 問</div>
+          </div>
+          <div class="quiz-progress-bar" aria-hidden="true">
+            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 10%;"></div>
+          </div>
+          <div id="quiz-body"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Topic Detail Reader Modal -->
+  <div class="reader-backdrop" id="reader-backdrop" role="dialog" aria-modal="true" aria-labelledby="reader-title" aria-hidden="true">
+    <article class="reader-sheet">
+      <div class="reader-topbar">
+        <div class="reader-breadcrumb" id="reader-breadcrumb"></div>
+        <div class="reader-actions">
+          <button type="button" class="reader-copy-btn" id="reader-copy-link">リンクをコピー</button>
+          <button type="button" class="reader-close-btn" id="reader-close-btn" aria-label="詳細ガイドを閉じる">×</button>
+        </div>
+      </div>
+      <div class="reader-body" id="reader-body"></div>
+      <div class="reader-footer-nav" id="reader-footer-nav"></div>
+    </article>
+  </div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>ちがい図鑑（Chigai Zukan）</strong> — 似ているものの違いを図解で整理する静的Webリファレンス。
+        <span style="display:block;font-size:12px;color:var(--ink-muted);margin-top:4px;">
+          ヒント：キーボードの <kbd>/</kbd> キーですぐに用語検索へ移動できます。
+        </span>
+      </div>
+      <div class="footer-links">
+        <a href="#network-guide">ネットワーク機器特集</a>
+        <a href="#catalog">全25テーマ一覧</a>
+        <a href="#quiz">確認クイズ</a>
+        <a href="https://github.com/PG-Darksan/chigai-zukan" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
