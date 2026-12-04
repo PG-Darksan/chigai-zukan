@@ -1,5 +1,5 @@
 // ============================================================================
-// SVG 図解レンダリングエンジン（全25テーマ・7アーキタイプ対応）
+// SVG 図解レンダリングエンジン（6種類：flow / layers / venn / matrix / axis / cups）
 // ============================================================================
 
 const TONES = {
@@ -85,7 +85,7 @@ function renderTspans(lines, x, lineHeight = 16) {
 }
 
 // ----------------------------------------------------------------------------
-// 各トピック専用ビジュアル図解（7アーキタイプ対応）
+// 図解の種類ごとに描画関数へ振り分ける
 // ----------------------------------------------------------------------------
 export function renderTopicDiagramSVG(diagram) {
   if (!diagram) return '';
@@ -102,8 +102,6 @@ export function renderTopicDiagramSVG(diagram) {
       return renderAxisDiagram(diagram);
     case 'cups':
       return renderCupsDiagram(diagram);
-    case 'cards':
-      return renderCardsDiagram(diagram);
     default:
       return '';
   }
@@ -354,72 +352,6 @@ function renderAxisDiagram(d) {
       <text x="${startX}" y="${barY - 14}" font-size="10.5" font-weight="700" fill="#5A6372">◀ ${esc(d.axisLeft)}</text>
       <text x="${endX}" y="${barY - 14}" text-anchor="end" font-size="10.5" font-weight="700" fill="#5A6372">${esc(d.axisRight)} ▶</text>
       ${stopsSvg}
-    </svg>
-  `;
-}
-
-function renderCardsDiagram(d) {
-  const W = 820;
-  const padX = 18;
-  const groupGap = 14;
-  let curY = 16;
-  const groupSvgs = [];
-
-  for (const grp of d.groups) {
-    const tone = TONES[grp.accent || 'indigo'];
-    const n = grp.cards.length;
-    const innerPad = 14;
-    const cardGap = 12;
-    const availW = W - padX * 2 - innerPad * 2;
-    const cardW = Math.floor((availW - cardGap * (n - 1)) / n);
-    const maxChars = n === 1 ? 56 : n === 2 ? 24 : n === 3 ? 16 : 12;
-
-    const lineCounts = grp.cards.map((c) => wrapText(c.detail, maxChars).length);
-    const maxLines = Math.max(...lineCounts, 2);
-    const cardH = 38 + maxLines * 16 + 12;
-    const grpH = 36 + cardH + 14;
-
-    const cardsMarkup = grp.cards
-      .map((card, idx) => {
-        const cx = padX + innerPad + idx * (cardW + cardGap);
-        const cy = curY + 36;
-        const lines = wrapText(card.detail, maxChars);
-        return `
-          <rect x="${cx}" y="${cy}" width="${cardW}" height="${cardH}" rx="8"
-                fill="#FFFFFF" stroke="${tone.stroke}" stroke-width="1.3" />
-          <text x="${cx + 12}" y="${cy + 22}" font-size="13" font-weight="700" fill="${tone.text}">${esc(card.name)}</text>
-          <text x="${cx + 12}" y="${cy + 42}" font-size="11.2" fill="#4A5464">${renderTspans(lines, cx + 12, 16)}</text>
-        `;
-      })
-      .join('');
-
-    groupSvgs.push(`
-      <g>
-        <rect x="${padX}" y="${curY}" width="${W - padX * 2}" height="${grpH}" rx="10"
-              fill="${tone.fill}" stroke="${tone.stroke}" stroke-opacity="0.45" stroke-width="1.2" />
-        <text x="${padX + 14}" y="${curY + 23}" font-size="12" font-weight="700" fill="${tone.text}">${esc(grp.title)}</text>
-        ${cardsMarkup}
-      </g>
-    `);
-
-    curY += grpH + groupGap;
-  }
-
-  let connectorSvg = '';
-  if (d.connectorLabel) {
-    connectorSvg = `
-      <rect x="${padX}" y="${curY - 2}" width="${W - padX * 2}" height="32" rx="6" fill="#1E468A" />
-      <text x="${W / 2}" y="${curY + 18.5}" text-anchor="middle" font-size="11.8" font-weight="700" fill="#FFFFFF">${esc(d.connectorLabel)}</text>
-    `;
-    curY += 44;
-  }
-
-  const H = curY + 4;
-  return `
-    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(d.caption)}">
-      <rect width="${W}" height="${H}" rx="8" fill="#FDFCF9" />
-      ${groupSvgs.join('')}
-      ${connectorSvg}
     </svg>
   `;
 }
