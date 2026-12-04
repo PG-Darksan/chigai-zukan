@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>違い図鑑 — 色んな似ているものの違いを図解と比較表で整理</title>
-  <meta name="description" content="くらし・食・言葉・マナー・生き物・科学・社会・法律・お金・仕事・ITなど、身の回りの似ている30テーマの違いを図解・たとえ話・比較表・クイズでわかりやすく整理した図鑑サイトです。" />
+  <meta name="description" content="くらし・言葉・生き物・社会・お金・ITなど、似ているもの30テーマの違いを、要点・図解・比較表でひと目で確認できる図鑑サイト。全90問の確認クイズ付き。" />
   <meta property="og:title" content="違い図鑑 — 色んな似ているものの違いを図解と比較表で整理" />
-  <meta property="og:description" content="カフェラテとカフェオレ、保証・保障・補償、アザラシとアシカ、逮捕と起訴、控除、モデムとONUなど全30テーマの違いをバランスよく解説。" />
+  <meta property="og:description" content="カフェラテとカフェオレ、保証・保障・補償、アザラシとアシカ、逮捕と起訴、モデムとONUなど全30テーマの違いを要点・図解・比較表で整理。確認クイズ全90問。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pg-darksan.github.io/chigai-zukan/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -43,13 +43,13 @@
       <div class="container">
         <!-- Top Item: Search Bar -->
         <div class="search-section">
-          <label for="main-search-input" class="search-label">用語検索</label>
+          <label for="main-search-input" class="visually-hidden">用語検索</label>
           <div class="search-bar">
             <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
             </svg>
-            <input id="main-search-input" type="search" placeholder="調べたい用語を入力（例：カフェラテ、保証、アザラシ、逮捕、控除、ルーター…）" autocomplete="off" />
+            <input id="main-search-input" type="search" placeholder="用語で検索（例：保証、ルーター）" autocomplete="off" />
             <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="検索をクリア">×</button>
             <span class="search-kbd" aria-hidden="true">/</span>
           </div>
@@ -57,11 +57,11 @@
 
         <!-- Category Filter Bar -->
         <div class="filter-bar">
-          <div class="category-tabs" id="category-tabs" role="tablist" aria-label="カテゴリ絞り込み"></div>
-          <span class="result-count" id="catalog-result-count">全30件</span>
+          <div class="category-tabs" id="category-tabs" role="group" aria-label="カテゴリ絞り込み"></div>
+          <span class="result-count" id="catalog-result-count">30件</span>
         </div>
 
-        <!-- Clean 30-Topic Grid -->
+        <!-- Topic Grid -->
         <div class="topics-grid" id="topics-grid" aria-live="polite"></div>
       </div>
     </section>
@@ -72,17 +72,19 @@
     <section class="view-panel" id="view-quiz" role="tabpanel" aria-labelledby="tab-quiz" hidden>
       <div class="container quiz-container">
         <div class="surface-card quiz-card">
-          <div class="quiz-top">
-            <div class="quiz-modes" id="quiz-mode-tabs" role="tablist" aria-label="クイズ出題範囲">
-              <button type="button" class="quiz-mode-btn is-active" data-quiz-mode="all">全分野（10問）</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="daily">くらし・言葉</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="society">生き物・社会</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="work">お金・IT</button>
+          <div class="quiz-controls">
+            <div class="category-tabs" id="quiz-category-tabs" role="group" aria-label="出題する分野"></div>
+            <div class="quiz-count" role="group" aria-label="問題数">
+              <button type="button" class="quiz-count-btn" data-quiz-count="5">5問</button>
+              <button type="button" class="quiz-count-btn is-active" data-quiz-count="10">10問</button>
+              <button type="button" class="quiz-count-btn" data-quiz-count="all">全問</button>
+            </div>
+          </div>
+          <div class="quiz-status">
+            <div class="quiz-progress-bar" aria-hidden="true">
+              <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 0%;"></div>
             </div>
             <span class="quiz-progress" id="quiz-progress-text">1 / 10</span>
-          </div>
-          <div class="quiz-progress-bar" aria-hidden="true">
-            <div class="quiz-progress-fill" id="quiz-progress-fill" style="width: 10%;"></div>
           </div>
           <div id="quiz-body"></div>
         </div>

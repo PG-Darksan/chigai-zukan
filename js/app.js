@@ -15,12 +15,30 @@ function escapeHtml(str) {
     .replace(/'/g, '&#39;');
 }
 
+// タイトルを用語ごとのかたまりにし、語の途中で改行されないようにする
+function titleHtml(title) {
+  return title
+    .split(/(?<=[・／])/)
+    .map((part) => `<span>${escapeHtml(part)}</span>`)
+    .join('');
+}
+
+function shuffled(list) {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
 const state = {
   activeView: 'catalog',
   activeCategory: 'all',
   searchQuery: '',
   activeTopicId: null,
-  quizMode: 'all',
+  quizCategory: 'all',
+  quizCount: '10',
   quizPool: [],
   quizIndex: 0,
   quizAnswered: false,
@@ -56,49 +74,45 @@ function switchView(viewName, updateHash = true) {
 }
 
 // ============================================================================
-// Catalog: Search, Category Filter & Grid
+// Category chips (catalog と quiz で共用)
 // ============================================================================
-function getFilteredTopics() {
-  const q = state.searchQuery.trim().toLowerCase();
-  return ALL_TOPICS.filter((topic) => {
-    const matchCat = state.activeCategory === 'all' || topic.category === state.activeCategory;
-    if (!matchCat) return false;
-    if (!q) return true;
-    const haystack = [
-      topic.title,
-      topic.categoryLabel,
-      topic.hook,
-      topic.tldr,
-      topic.keywords,
-      ...(topic.terms || []),
-    ]
-      .join(' ')
-      .toLowerCase();
-    return q.split(/\s+/).every((part) => haystack.includes(part));
-  });
-}
-
-function renderCategoryTabs() {
-  const container = document.getElementById('category-tabs');
+function renderCategoryChips(containerId, activeId, onSelect) {
+  const container = document.getElementById(containerId);
   container.innerHTML = CATEGORIES.map((cat) => {
-    const active = cat.id === state.activeCategory;
-    return `
-      <button type="button"
-              class="cat-tab ${active ? 'is-active' : ''}"
-              role="tab"
-              aria-selected="${active}"
-              data-cat-id="${cat.id}">
-        ${escapeHtml(cat.label)}
-      </button>
-    `;
+    const active = cat.id === activeId;
+    return `<button type="button" class="cat-tab ${active ? 'is-active' : ''}" aria-pressed="${active}" data-cat-id="${cat.id}">${escapeHtml(cat.label)}</button>`;
   }).join('');
 
   container.querySelectorAll('.cat-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.activeCategory = btn.dataset.catId;
-      renderCategoryTabs();
-      renderTopicsGrid();
-    });
+    btn.addEventListener('click', () => onSelect(btn.dataset.catId));
+  });
+}
+
+// ============================================================================
+// Catalog: Search, Category Filter & Grid
+// ============================================================================
+function searchText(topic) {
+  const tableText = topic.table ? [...topic.table.headers, ...topic.table.rows.flat()] : [];
+  return [topic.title, topic.categoryLabel, topic.point, topic.keywords, ...(topic.terms || []), ...tableText]
+    .join(' ')
+    .toLowerCase();
+}
+
+function getFilteredTopics() {
+  const parts = state.searchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return ALL_TOPICS.filter((topic) => {
+    if (state.activeCategory !== 'all' && topic.category !== state.activeCategory) return false;
+    if (parts.length === 0) return true;
+    const haystack = searchText(topic);
+    return parts.every((part) => haystack.includes(part));
+  });
+}
+
+function renderCatalogCategories() {
+  renderCategoryChips('category-tabs', state.activeCategory, (catId) => {
+    state.activeCategory = catId;
+    renderCatalogCategories();
+    renderTopicsGrid();
   });
 }
 
@@ -107,23 +121,23 @@ function renderTopicsGrid() {
   const grid = document.getElementById('topics-grid');
   const countEl = document.getElementById('catalog-result-count');
   const clearBtn = document.getElementById('clear-search-btn');
-  const isFiltering = state.searchQuery.trim().length > 0 || state.activeCategory !== 'all';
+  const hasQuery = state.searchQuery.trim().length > 0;
 
-  clearBtn.classList.toggle('is-visible', state.searchQuery.trim().length > 0);
-  countEl.textContent = isFiltering ? `${list.length} 件` : `全${ALL_TOPICS.length}件`;
+  clearBtn.classList.toggle('is-visible', hasQuery);
+  countEl.textContent = `${list.length}件`;
 
   if (list.length === 0) {
     grid.innerHTML = `
       <div class="empty-state">
-        <p style="margin:0 0 12px;">「${escapeHtml(state.searchQuery)}」に一致する項目が見つかりませんでした。</p>
-        <button type="button" class="btn-secondary" id="reset-catalog-filter">絞り込みをリセット</button>
+        <p>「${escapeHtml(state.searchQuery)}」は見つかりませんでした。</p>
+        <button type="button" class="btn-secondary" id="reset-catalog-filter">検索をリセット</button>
       </div>
     `;
     document.getElementById('reset-catalog-filter').addEventListener('click', () => {
       state.activeCategory = 'all';
       state.searchQuery = '';
       document.getElementById('main-search-input').value = '';
-      renderCategoryTabs();
+      renderCatalogCategories();
       renderTopicsGrid();
     });
     return;
@@ -132,10 +146,10 @@ function renderTopicsGrid() {
   grid.innerHTML = list
     .map(
       (t) => `
-        <button type="button" class="topic-card" data-open-topic="${t.id}">
+        <button type="button" class="topic-card" data-cat="${t.category}" data-open-topic="${t.id}">
           <span class="topic-cat">${escapeHtml(t.categoryLabel)}</span>
-          <h2>${escapeHtml(t.title)}</h2>
-          <p class="topic-hook">${escapeHtml(t.hook)}</p>
+          <h2 class="term-title">${titleHtml(t.title)}</h2>
+          <p class="topic-point">${escapeHtml(t.point)}</p>
         </button>
       `
     )
@@ -148,7 +162,35 @@ function renderTopicsGrid() {
 
 // ============================================================================
 // Topic Detail Reader Modal (URL Hash Deep-Linking)
+// 構成：要点 → 図解 → 比較表 → ポイント／よくある誤解
 // ============================================================================
+function renderCompareTable(table) {
+  // 4列以上の表は、スマホでは1行＝1カードに積み替える（CSS側で data-label を表示）
+  const stack = table.headers.length >= 4 ? ' is-stack' : '';
+  const head = table.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('');
+  const body = table.rows
+    .map((row) => {
+      const cells = row
+        .map((cell, idx) =>
+          idx === 0
+            ? `<th scope="row">${escapeHtml(cell)}</th>`
+            : `<td data-label="${escapeHtml(table.headers[idx])}">${escapeHtml(cell)}</td>`
+        )
+        .join('');
+      return `<tr>${cells}</tr>`;
+    })
+    .join('');
+
+  return `
+    <div class="table-scroll">
+      <table class="compare-table${stack}">
+        <thead><tr>${head}</tr></thead>
+        <tbody>${body}</tbody>
+      </table>
+    </div>
+  `;
+}
+
 function openTopicReader(topicId, pushHash = true) {
   const topic = getTopicById(topicId);
   if (!topic) return;
@@ -159,78 +201,40 @@ function openTopicReader(topicId, pushHash = true) {
   }
 
   const backdrop = document.getElementById('reader-backdrop');
-  const breadcrumb = document.getElementById('reader-breadcrumb');
   const body = document.getElementById('reader-body');
   const footerNav = document.getElementById('reader-footer-nav');
 
-  breadcrumb.textContent = `${topic.categoryLabel}　／　${topic.num} / ${ALL_TOPICS.length}`;
+  document.getElementById('reader-breadcrumb').textContent = topic.categoryLabel;
 
   const diagramHtml = topic.diagram
     ? `
-      <div class="reader-diagram-card">
-        <p class="reader-diagram-caption">${escapeHtml(topic.diagram.caption)}</p>
+      <figure class="reader-figure">
+        <figcaption>${escapeHtml(topic.diagram.caption)}</figcaption>
         <div class="diagram-scroll">${renderTopicDiagramSVG(topic.diagram)}</div>
-      </div>
+      </figure>
     `
     : '';
 
-  const itemsHtml = topic.items
-    .map(
-      (item) => `
-        <div class="reader-item-card">
-          <h4 class="reader-item-name">${escapeHtml(item.name)}</h4>
-          <p class="reader-item-analogy">${escapeHtml(item.analogy)}</p>
-          <p class="reader-item-desc">${escapeHtml(item.desc)}</p>
-          <p class="reader-item-example">${escapeHtml(item.example)}</p>
-        </div>
-      `
-    )
-    .join('');
-
-  const tableHtml = topic.table
-    ? `
-      <h3 class="reader-section-h">比較表</h3>
-      <div class="table-scroll">
-        <table class="compare-table">
-          <thead>
-            <tr>${topic.table.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join('')}</tr>
-          </thead>
-          <tbody>
-            ${topic.table.rows
-              .map(
-                (r) =>
-                  `<tr>${r
-                    .map((cell, idx) =>
-                      idx === 0
-                        ? `<th scope="row">${escapeHtml(cell)}</th>`
-                        : `<td>${escapeHtml(cell)}</td>`
-                    )
-                    .join('')}</tr>`
-              )
-              .join('')}
-          </tbody>
-        </table>
-      </div>
-    `
-    : '';
+  const [mythWrong, mythRight] = topic.myth;
 
   body.innerHTML = `
-    <h2 class="reader-title" id="reader-title">${escapeHtml(topic.title)}</h2>
-    <div class="reader-tldr">${escapeHtml(topic.tldr)}</div>
+    <h2 class="reader-title term-title" id="reader-title">${titleHtml(topic.title)}</h2>
+    <p class="reader-point">${escapeHtml(topic.point)}</p>
     ${diagramHtml}
-    <h3 class="reader-section-h">それぞれの違い</h3>
-    <div class="reader-items-grid">${itemsHtml}</div>
-    ${tableHtml}
-    <div class="reader-callouts">
-      <div class="callout-tip">
-        <p class="callout-title">見分け・使い分けのポイント</p>
-        <ul>${topic.tips.map((t) => `<li>${escapeHtml(t)}</li>`).join('')}</ul>
+    ${renderCompareTable(topic.table)}
+    <dl class="reader-notes">
+      <div class="note note-tip">
+        <dt>ポイント</dt>
+        <dd>${escapeHtml(topic.tip)}</dd>
       </div>
-      <div class="callout-myth">
-        <p class="callout-title">よくある勘違い</p>
-        <ul>${topic.myths.map((m) => `<li>${escapeHtml(m)}</li>`).join('')}</ul>
+      <div class="note note-myth">
+        <dt>よくある誤解</dt>
+        <dd>
+          <span class="myth-wrong">${escapeHtml(mythWrong)}</span>
+          <span class="myth-right">${escapeHtml(mythRight)}</span>
+        </dd>
       </div>
-    </div>
+    </dl>
   `;
 
   const idx = ALL_TOPICS.findIndex((t) => t.id === topic.id);
@@ -270,34 +274,118 @@ function closeTopicReader(restoreViewHash = true) {
 }
 
 // ============================================================================
-// Quiz Engine
+// Quiz Engine（分野と問題数を選び、問題・選択肢ともシャッフルして出題）
 // ============================================================================
-function buildQuizPool(mode) {
-  if (mode === 'daily') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'life' || q.category === 'language');
-  }
-  if (mode === 'society') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'science' || q.category === 'society');
-  }
-  if (mode === 'work') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'money' || q.category === 'it');
-  }
-  return [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 10);
+function buildQuizPool() {
+  const candidates = QUIZ_QUESTIONS.filter((q) => {
+    if (state.quizCategory === 'all') return true;
+    return getTopicById(q.topicId)?.category === state.quizCategory;
+  });
+  const limit = state.quizCount === 'all' ? candidates.length : Number(state.quizCount);
+  return shuffled(candidates)
+    .slice(0, limit)
+    .map((q) => ({ ...q, order: shuffled(q.choices.map((_, idx) => idx)) }));
 }
 
-function startQuiz(mode = state.quizMode) {
-  state.quizMode = mode;
-  state.quizPool = buildQuizPool(mode);
+function renderQuizControls() {
+  renderCategoryChips('quiz-category-tabs', state.quizCategory, (catId) => {
+    state.quizCategory = catId;
+    startQuiz();
+  });
+  document.querySelectorAll('[data-quiz-count]').forEach((btn) => {
+    const active = btn.dataset.quizCount === state.quizCount;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  });
+}
+
+function startQuiz() {
+  state.quizPool = buildQuizPool();
   state.quizIndex = 0;
   state.quizAnswered = false;
   state.quizScore = 0;
   state.quizMistakes = [];
+  renderQuizControls();
+  renderQuizQuestion();
+}
 
-  document.querySelectorAll('.quiz-mode-btn').forEach((btn) => {
-    btn.classList.toggle('is-active', btn.dataset.quizMode === mode);
+function renderQuizSummary() {
+  const body = document.getElementById('quiz-body');
+  const total = state.quizPool.length;
+
+  const reviewHtml =
+    state.quizMistakes.length > 0
+      ? `
+        <h3 class="quiz-review-h">間違えた問題</h3>
+        <ul class="quiz-review-list">
+          ${state.quizMistakes
+            .map(
+              (m) => `
+                <li class="quiz-review-item">
+                  <div>
+                    <p class="quiz-review-q">${escapeHtml(m.q)}</p>
+                    <p class="quiz-review-a">${escapeHtml(m.choices[m.answer])}</p>
+                  </div>
+                  <button type="button" class="btn-secondary" data-review-topic="${m.topicId}">解説</button>
+                </li>
+              `
+            )
+            .join('')}
+        </ul>
+      `
+      : '<p class="quiz-perfect">全問正解です。</p>';
+
+  body.innerHTML = `
+    <div class="quiz-summary">
+      <p class="quiz-score-big">${state.quizScore}<span> / ${total} 問正解</span></p>
+      ${reviewHtml}
+      <button type="button" class="btn-primary" id="quiz-retry-btn">もう一度</button>
+    </div>
+  `;
+
+  document.getElementById('quiz-retry-btn').addEventListener('click', () => startQuiz());
+  body.querySelectorAll('[data-review-topic]').forEach((btn) => {
+    btn.addEventListener('click', () => openTopicReader(btn.dataset.reviewTopic));
+  });
+}
+
+function answerQuiz(chosen) {
+  if (state.quizAnswered) return;
+  const q = state.quizPool[state.quizIndex];
+  const total = state.quizPool.length;
+  const isCorrect = chosen === q.answer;
+  state.quizAnswered = true;
+  if (isCorrect) state.quizScore += 1;
+  else state.quizMistakes.push(q);
+
+  document.querySelectorAll('#quiz-body [data-choice-idx]').forEach((btn) => {
+    const idx = Number(btn.dataset.choiceIdx);
+    btn.disabled = true;
+    if (idx === q.answer) btn.classList.add('is-correct');
+    else if (idx === chosen) btn.classList.add('is-wrong');
   });
 
-  renderQuizQuestion();
+  document.getElementById('quiz-feedback-slot').innerHTML = `
+    <div class="quiz-feedback ${isCorrect ? 'ok' : 'ng'}">
+      <p class="quiz-feedback-head">${isCorrect ? '○ 正解' : '× 不正解'}</p>
+      <p class="quiz-feedback-body">${escapeHtml(q.why)}</p>
+      <div class="quiz-feedback-actions">
+        <button type="button" class="btn-secondary" id="quiz-open-topic-btn">解説を見る</button>
+        <button type="button" class="btn-primary" id="quiz-next-btn">
+          ${state.quizIndex + 1 < total ? '次へ →' : '結果を見る →'}
+        </button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('quiz-open-topic-btn').addEventListener('click', () => openTopicReader(q.topicId));
+  const nextBtn = document.getElementById('quiz-next-btn');
+  nextBtn.addEventListener('click', () => {
+    state.quizIndex += 1;
+    state.quizAnswered = false;
+    renderQuizQuestion();
+  });
+  nextBtn.focus({ preventScroll: true });
 }
 
 function renderQuizQuestion() {
@@ -307,66 +395,27 @@ function renderQuizQuestion() {
   const total = state.quizPool.length;
 
   if (state.quizIndex >= total) {
-    progressText.textContent = `${state.quizScore} / ${total} 正解`;
+    progressText.textContent = `${total} / ${total}`;
     progressFill.style.width = '100%';
-    const pct = Math.round((state.quizScore / total) * 100);
-    const comment =
-      pct === 100
-        ? '全問正解です。紛らわしい違いをしっかり整理できています。'
-        : pct >= 70
-        ? 'よく理解できています。間違えたテーマだけ図解で振り返ってみましょう。'
-        : '迷いやすいポイントが見つかりました。下のテーマから図解を確認してみましょう。';
-
-    const reviewHtml =
-      state.quizMistakes.length > 0
-        ? `
-          <div class="quiz-review-list">
-            ${state.quizMistakes
-              .map((m) => {
-                const topic = getTopicById(m.topicId);
-                return `
-                  <div class="quiz-review-item">
-                    <span>${escapeHtml(topic ? topic.title : m.categoryLabel)}</span>
-                    <button type="button" class="btn-secondary" data-review-topic="${m.topicId}">図解を見る</button>
-                  </div>
-                `;
-              })
-              .join('')}
-          </div>
-        `
-        : '';
-
-    body.innerHTML = `
-      <div class="quiz-summary">
-        <div class="quiz-score-big">${state.quizScore} / ${total}</div>
-        <p style="margin:0 0 16px;color:var(--ink-secondary);">${escapeHtml(comment)}</p>
-        ${reviewHtml}
-        <button type="button" class="btn-primary" id="quiz-retry-btn">もう一度挑戦する</button>
-      </div>
-    `;
-
-    document.getElementById('quiz-retry-btn').addEventListener('click', () => startQuiz(state.quizMode));
-    body.querySelectorAll('[data-review-topic]').forEach((btn) => {
-      btn.addEventListener('click', () => openTopicReader(btn.dataset.reviewTopic));
-    });
+    renderQuizSummary();
     return;
   }
 
   const q = state.quizPool[state.quizIndex];
+  const topic = getTopicById(q.topicId);
   progressText.textContent = `${state.quizIndex + 1} / ${total}`;
-  progressFill.style.width = `${Math.round(((state.quizIndex + 1) / total) * 100)}%`;
+  progressFill.style.width = `${Math.round((state.quizIndex / total) * 100)}%`;
 
-  const letters = ['A', 'B', 'C', 'D'];
   body.innerHTML = `
-    <span class="quiz-cat-label">${escapeHtml(q.categoryLabel)}</span>
-    <h2 class="quiz-question-text">${escapeHtml(q.question)}</h2>
+    <span class="quiz-cat-label">${escapeHtml(topic.categoryLabel)}</span>
+    <h2 class="quiz-question-text">${escapeHtml(q.q)}</h2>
     <div class="quiz-choices">
-      ${q.choices
+      ${q.order
         .map(
-          (ch, idx) => `
-            <button type="button" class="quiz-choice-btn" data-choice-idx="${idx}">
-              <span class="quiz-choice-letter">${letters[idx]}</span>
-              <span>${escapeHtml(ch)}</span>
+          (choiceIdx, pos) => `
+            <button type="button" class="quiz-choice-btn" data-choice-idx="${choiceIdx}">
+              <span class="quiz-choice-letter">${pos + 1}</span>
+              <span>${escapeHtml(q.choices[choiceIdx])}</span>
             </button>
           `
         )
@@ -376,45 +425,19 @@ function renderQuizQuestion() {
   `;
 
   body.querySelectorAll('[data-choice-idx]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (state.quizAnswered) return;
-      state.quizAnswered = true;
-      const chosen = Number(btn.dataset.choiceIdx);
-      const isCorrect = chosen === q.answer;
-      if (isCorrect) state.quizScore += 1;
-      else state.quizMistakes.push(q);
-
-      body.querySelectorAll('[data-choice-idx]').forEach((b) => {
-        const idx = Number(b.dataset.choiceIdx);
-        b.disabled = true;
-        if (idx === q.answer) b.classList.add('is-correct');
-        else if (idx === chosen) b.classList.add('is-wrong');
-      });
-
-      const slot = document.getElementById('quiz-feedback-slot');
-      slot.innerHTML = `
-        <div class="quiz-feedback">
-          <p class="quiz-feedback-head ${isCorrect ? 'ok' : 'ng'}">
-            ${isCorrect ? '○ 正解' : `× 不正解（正解：${escapeHtml(q.choices[q.answer])}）`}
-          </p>
-          <p class="quiz-feedback-body">${escapeHtml(q.explanation)}</p>
-          <div class="quiz-feedback-actions">
-            <button type="button" class="btn-secondary" id="quiz-open-topic-btn">このテーマの図解を見る</button>
-            <button type="button" class="btn-primary" id="quiz-next-btn">
-              ${state.quizIndex + 1 < total ? '次の問題へ →' : '結果を見る →'}
-            </button>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('quiz-open-topic-btn').addEventListener('click', () => openTopicReader(q.topicId));
-      document.getElementById('quiz-next-btn').addEventListener('click', () => {
-        state.quizIndex += 1;
-        state.quizAnswered = false;
-        renderQuizQuestion();
-      });
-    });
+    btn.addEventListener('click', () => answerQuiz(Number(btn.dataset.choiceIdx)));
   });
+}
+
+// クイズ中は数字キー 1〜4 で回答できる（次へは Enter：ボタンにフォーカスが移る）
+function handleQuizKey(e) {
+  if (state.activeView !== 'quiz' || state.activeTopicId || state.quizAnswered) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const pos = Number(e.key) - 1;
+  const q = state.quizPool[state.quizIndex];
+  if (!q || !Number.isInteger(pos) || pos < 0 || pos >= q.order.length) return;
+  e.preventDefault();
+  answerQuiz(q.order[pos]);
 }
 
 // ============================================================================
@@ -437,9 +460,9 @@ function initEvents() {
 
   searchInput.addEventListener('input', (e) => {
     state.searchQuery = e.target.value;
-    if (state.searchQuery.trim()) {
+    if (state.searchQuery.trim() && state.activeCategory !== 'all') {
       state.activeCategory = 'all';
-      renderCategoryTabs();
+      renderCatalogCategories();
     }
     renderTopicsGrid();
   });
@@ -457,11 +480,14 @@ function initEvents() {
       return;
     }
     const tag = document.activeElement?.tagName;
-    if (e.key === '/' && tag !== 'INPUT' && tag !== 'TEXTAREA' && !state.activeTopicId) {
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === '/' && !state.activeTopicId) {
       e.preventDefault();
       if (state.activeView !== 'catalog') switchView('catalog');
       searchInput.focus();
+      return;
     }
+    handleQuizKey(e);
   });
 
   const backdrop = document.getElementById('reader-backdrop');
@@ -475,19 +501,19 @@ function initEvents() {
     try {
       await navigator.clipboard.writeText(location.href);
       copyBtn.textContent = 'コピーしました';
-      setTimeout(() => {
-        copyBtn.textContent = 'リンクをコピー';
-      }, 1800);
     } catch {
       copyBtn.textContent = 'URLバーからコピー';
-      setTimeout(() => {
-        copyBtn.textContent = 'リンクをコピー';
-      }, 2000);
     }
+    setTimeout(() => {
+      copyBtn.textContent = 'リンクをコピー';
+    }, 1800);
   });
 
-  document.querySelectorAll('.quiz-mode-btn').forEach((btn) => {
-    btn.addEventListener('click', () => startQuiz(btn.dataset.quizMode));
+  document.querySelectorAll('[data-quiz-count]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.quizCount = btn.dataset.quizCount;
+      startQuiz();
+    });
   });
 
   window.addEventListener('hashchange', handleHashRoute);
@@ -501,17 +527,13 @@ function handleHashRoute() {
     return;
   }
   if (state.activeTopicId) closeTopicReader(false);
-  if (h === '#quiz') {
-    switchView('quiz', false);
-  } else {
-    switchView('catalog', false);
-  }
+  switchView(h === '#quiz' ? 'quiz' : 'catalog', false);
 }
 
 function bootstrap() {
-  renderCategoryTabs();
+  renderCatalogCategories();
   renderTopicsGrid();
-  startQuiz('all');
+  startQuiz();
   initEvents();
   handleHashRoute();
 }

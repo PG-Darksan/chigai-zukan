@@ -23,6 +23,8 @@ export const CATEGORIES = [
   { id: 'it', label: 'IT・デジタル' },
 ];
 
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
+
 // 各ジャンルから1件ずつ交互に並べることで「すべて」表示も偏りなくする
 const BUCKETS = [
   LIFE_FOOD_TOPICS,
@@ -41,9 +43,9 @@ for (let i = 0; i < maxLen; i += 1) {
   }
 }
 
-export const ALL_TOPICS = interleaved.map((topic, idx) => ({
+export const ALL_TOPICS = interleaved.map((topic) => ({
   ...topic,
-  num: String(idx + 1).padStart(2, '0'),
+  categoryLabel: CATEGORY_LABELS[topic.category],
 }));
 
 export function getTopicById(id) {
