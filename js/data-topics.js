@@ -1,5 +1,5 @@
 // ============================================================================
-// 全30テーマ統合（6ジャンル×各5件を均等に並べてエクスポート）
+// 全60テーマ統合（6ジャンル×各10件を均等に並べてエクスポート）
 // ============================================================================
 
 import {
@@ -12,6 +12,7 @@ import {
   MONEY_WORK_TOPICS,
   IT_DIGITAL_TOPICS,
 } from './data-topics-society.js';
+import { MORE_TOPICS } from './data-topics-more.js';
 
 export const CATEGORIES = [
   { id: 'all', label: 'すべて' },
@@ -25,14 +26,16 @@ export const CATEGORIES = [
 
 const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((c) => [c.id, c.label]));
 
-// 各ジャンルから1件ずつ交互に並べることで「すべて」表示も偏りなくする
+// 分野ごとにまとめ（既存5件 → 追加5件の順）、各分野から1件ずつ交互に並べて
+// 「すべて」表示でも偏らないようにする。これが「初期の順番」になる。
+const moreOf = (cat) => MORE_TOPICS.filter((t) => t.category === cat);
 const BUCKETS = [
-  LIFE_FOOD_TOPICS,
-  LANGUAGE_MANNER_TOPICS,
-  NATURE_SCIENCE_TOPICS,
-  SOCIETY_LAW_TOPICS,
-  MONEY_WORK_TOPICS,
-  IT_DIGITAL_TOPICS,
+  [...LIFE_FOOD_TOPICS, ...moreOf('life')],
+  [...LANGUAGE_MANNER_TOPICS, ...moreOf('language')],
+  [...NATURE_SCIENCE_TOPICS, ...moreOf('science')],
+  [...SOCIETY_LAW_TOPICS, ...moreOf('society')],
+  [...MONEY_WORK_TOPICS, ...moreOf('money')],
+  [...IT_DIGITAL_TOPICS, ...moreOf('it')],
 ];
 
 const interleaved = [];
