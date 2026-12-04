@@ -372,7 +372,7 @@ function renderCardsDiagram(d) {
     const cardGap = 12;
     const availW = W - padX * 2 - innerPad * 2;
     const cardW = Math.floor((availW - cardGap * (n - 1)) / n);
-    const maxChars = n === 1 ? 56 : n === 2 ? 24 : 16;
+    const maxChars = n === 1 ? 56 : n === 2 ? 24 : n === 3 ? 16 : 12;
 
     const lineCounts = grp.cards.map((c) => wrapText(c.detail, maxChars).length);
     const maxLines = Math.max(...lineCounts, 2);

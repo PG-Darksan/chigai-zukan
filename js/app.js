@@ -273,16 +273,14 @@ function closeTopicReader(restoreViewHash = true) {
 // Quiz Engine
 // ============================================================================
 function buildQuizPool(mode) {
-  if (mode === 'tech') {
-    return QUIZ_QUESTIONS.filter(
-      (q) => q.category === 'network' || q.category === 'pc' || q.category === 'web'
-    );
+  if (mode === 'daily') {
+    return QUIZ_QUESTIONS.filter((q) => q.category === 'life' || q.category === 'language');
   }
-  if (mode === 'money') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'money');
+  if (mode === 'society') {
+    return QUIZ_QUESTIONS.filter((q) => q.category === 'science' || q.category === 'society');
   }
-  if (mode === 'life') {
-    return QUIZ_QUESTIONS.filter((q) => q.category === 'science' || q.category === 'life');
+  if (mode === 'work') {
+    return QUIZ_QUESTIONS.filter((q) => q.category === 'money' || q.category === 'it');
   }
   return [...QUIZ_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 10);
 }

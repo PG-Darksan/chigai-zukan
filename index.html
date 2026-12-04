@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>違い図鑑 — 似ているものの違いを図解と比較表で整理</title>
-  <meta name="description" content="IT・ネットワーク・PC・AI・お金・ビジネス・科学・暮らしや食など、似ているものの違いを図解と比較表でわかりやすく整理した辞典サイトです。" />
-  <meta property="og:title" content="違い図鑑 — 似ているものの違いを図解と比較表で整理" />
-  <meta property="og:description" content="混同しやすい25テーマの違いを図解・たとえ話・比較表・クイズでひと目で確認できます。" />
+  <title>違い図鑑 — 色んな似ているものの違いを図解と比較表で整理</title>
+  <meta name="description" content="くらし・食・言葉・マナー・生き物・科学・社会・法律・お金・仕事・ITなど、身の回りの似ている30テーマの違いを図解・たとえ話・比較表・クイズでわかりやすく整理した図鑑サイトです。" />
+  <meta property="og:title" content="違い図鑑 — 色んな似ているものの違いを図解と比較表で整理" />
+  <meta property="og:description" content="カフェラテとカフェオレ、保証・保障・補償、アザラシとアシカ、逮捕と起訴、控除、モデムとONUなど全30テーマの違いをバランスよく解説。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://pg-darksan.github.io/chigai-zukan/" />
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -49,7 +49,7 @@
               <circle cx="11" cy="11" r="7" />
               <path d="M20 20l-3.5-3.5" stroke-linecap="round" />
             </svg>
-            <input id="main-search-input" type="search" placeholder="調べたい用語を入力（例：ルーター、USB、控除、ウイルス、カフェラテ…）" autocomplete="off" />
+            <input id="main-search-input" type="search" placeholder="調べたい用語を入力（例：カフェラテ、保証、アザラシ、逮捕、控除、ルーター…）" autocomplete="off" />
             <button type="button" class="clear-search-btn" id="clear-search-btn" aria-label="検索をクリア">×</button>
             <span class="search-kbd" aria-hidden="true">/</span>
           </div>
@@ -58,10 +58,10 @@
         <!-- Category Filter Bar -->
         <div class="filter-bar">
           <div class="category-tabs" id="category-tabs" role="tablist" aria-label="カテゴリ絞り込み"></div>
-          <span class="result-count" id="catalog-result-count">全25件</span>
+          <span class="result-count" id="catalog-result-count">全30件</span>
         </div>
 
-        <!-- Clean 25-Topic Grid -->
+        <!-- Clean 30-Topic Grid -->
         <div class="topics-grid" id="topics-grid" aria-live="polite"></div>
       </div>
     </section>
@@ -75,9 +75,9 @@
           <div class="quiz-top">
             <div class="quiz-modes" id="quiz-mode-tabs" role="tablist" aria-label="クイズ出題範囲">
               <button type="button" class="quiz-mode-btn is-active" data-quiz-mode="all">全分野（10問）</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="tech">IT・ネット・AI</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="money">お金・仕事</button>
-              <button type="button" class="quiz-mode-btn" data-quiz-mode="life">科学・くらし・食</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="daily">くらし・言葉</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="society">生き物・社会</button>
+              <button type="button" class="quiz-mode-btn" data-quiz-mode="work">お金・IT</button>
             </div>
             <span class="quiz-progress" id="quiz-progress-text">1 / 10</span>
           </div>
