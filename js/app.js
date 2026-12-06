@@ -210,7 +210,7 @@ function renderEmptyState(grid) {
   const allHidden = !hasQuery && !state.editMode && prefs.hidden.size > 0;
   let message = `「${escapeHtml(state.searchQuery)}」は見つかりませんでした。`;
   if (allHidden) {
-    message = state.activeCategory === 'all' ? 'すべてのテーマが非表示です。' : 'この分野のテーマはすべて非表示です。';
+    message = state.activeCategory === 'all' ? 'すべてのテーマが非表示' : 'この分野のテーマはすべて非表示';
   } else if (hasQuery && !state.editMode && prefs.hidden.size > 0) {
     // 非表示のテーマにだけ一致した場合は、そのことを伝える
     const hiddenHits = getFilteredTopics(orderedTopics()).length;
@@ -583,7 +583,7 @@ function renderQuizSummary() {
             .join('')}
         </ul>
       `
-      : '<p class="quiz-perfect">全問正解です。</p>';
+      : '<p class="quiz-perfect">全問正解</p>';
 
   body.innerHTML = `
     <div class="quiz-summary">
@@ -649,7 +649,7 @@ function renderQuizQuestion() {
     progressFill.style.width = '0%';
     body.innerHTML = `
       <div class="empty-state">
-        <p>出題できる問題がありません。この分野のテーマがすべて非表示になっています。</p>
+        <p>出題できる問題がない。この分野のテーマがすべて非表示</p>
         <button type="button" class="btn-secondary" id="quiz-open-settings">表示するテーマを選ぶ</button>
       </div>
     `;
