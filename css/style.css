@@ -280,6 +280,13 @@ a {
   margin-bottom: 16px;
 }
 
+.catalog-lead {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  line-height: 1.6;
+}
+
 .search-bar {
   position: relative;
   width: 100%;
