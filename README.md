@@ -2,7 +2,7 @@
 
 名前は似ているけれど何が違うのか迷いやすいものを、**要点・図解・比較表**でひと目で確認できる静的Webサイトです。
 
-- **公開URL（GitHub Pages）**: https://pg-darksan.github.io/chigai-zukan/
+- **公開URL（GitHub Pages）**: https://chigai-zukan.hisator-notebook.com/
 
 ## 収録ジャンル（全60テーマ・6分野×各10件）
 
